@@ -1,0 +1,14 @@
+rules_version = '2';
+// Cópia de referência das regras do Firestore (Console do Firebase > Firestore > Regras).
+// Troque EMAIL_DO_TITULAR pela conta Google autorizada SOMENTE no Console, nunca aqui.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function dono() {
+      return request.auth != null
+        && request.auth.token.email == 'EMAIL_DO_TITULAR'
+        && request.auth.token.email_verified == true;
+    }
+    match /processos/{id} { allow read, write: if dono(); }
+    match /meta/{id}      { allow read, write: if dono(); }
+  }
+}
