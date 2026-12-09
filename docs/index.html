@@ -93,6 +93,8 @@
       <a href="#agenda" data-view="agenda" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda de prazos</a>
       <p class="rotulo px-2 mt-3 mb-1">Rotina</p>
       <a href="#tarefas" data-view="tarefas" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span class="flex-1">Tarefas</span><span id="nb-tarefas" class="badge hidden"></span></a>
+      <p class="rotulo px-2 mt-3 mb-1">Escritório</p>
+      <a href="#contratos" data-view="contratos" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="flex-1">Contratos</span><span id="nb-contratos" class="badge hidden"></span></a>
     </nav>
     <div class="mt-auto space-y-3">
       <button id="btn-config" class="w-full text-left nav-item !text-xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Blocos de processos</button>
@@ -218,6 +220,7 @@
             <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></i>Prazo fatal</span>
             <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-violet-400 inline-block"></i>Perícia, audiência ou reunião</span>
             <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></i>Tarefa</span>
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></i>Parcela a receber</span>
           </div>
         </div>
         <div class="card p-5">
@@ -249,6 +252,27 @@
         <div id="t-lista" class="space-y-4"></div>
       </section>
 
+      <!-- ============ CONTRATOS ============ -->
+      <section id="view-contratos" data-pagina class="hidden space-y-4">
+        <div class="flex items-center gap-2">
+          <div class="flex-1"><h1 class="text-2xl font-bold text-white">Contratos</h1><p class="text-sm text-slate-400" id="ct-sub"></p></div>
+          <button id="ct-novo" class="btn btn-pri !py-2 !text-sm">+ Novo contrato</button>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="ct-kpis"></div>
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-3"><h2 class="font-semibold text-white">Parcelas a receber</h2><span class="text-xs text-slate-500">atrasadas e próximos 30 dias</span></div>
+          <ul id="ct-parcelas" class="divide-y divide-slate-800 -mx-2"></ul>
+        </div>
+        <input id="ct-busca" type="search" placeholder="Buscar cliente ou processo…" class="inp">
+        <div class="flex flex-wrap gap-2" id="ct-filtros">
+          <button data-cf="ativo" class="chip on">Ativos</button>
+          <button data-cf="atraso" class="chip">Com atraso</button>
+          <button data-cf="quitado" class="chip">Quitados</button>
+          <button data-cf="todos" class="chip">Todos</button>
+        </div>
+        <div id="ct-lista" class="grid gap-3 md:grid-cols-2"></div>
+      </section>
+
     </div>
   </main>
 
@@ -258,6 +282,7 @@
     <a href="#processos" data-view="processos" class="tab-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10l6 6v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M14 4v6h6"/></svg>Processos<span id="nb-processos-m" class="badge hidden"></span></a>
     <a href="#agenda" data-view="agenda" class="tab-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</a>
     <a href="#tarefas" data-view="tarefas" class="tab-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Tarefas<span id="nb-tarefas-m" class="badge hidden"></span></a>
+    <a href="#contratos" data-view="contratos" class="tab-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Contratos<span id="nb-contratos-m" class="badge hidden"></span></a>
   </nav>
 </div>
 
@@ -292,6 +317,48 @@
     </div>
   </div>
 </dialog>
+
+<!-- ====================== MODAL CONTRATO (form) ====================== -->
+<dialog id="modal-ct-form" class="w-[calc(100%-1.5rem)] max-w-2xl rounded-2xl p-0 m-auto border border-slate-700">
+  <form id="form-ct" class="flex flex-col max-h-[92dvh]">
+    <div class="flex items-center gap-3 p-4 border-b border-slate-800">
+      <h2 id="ctf-titulo" class="flex-1 font-bold text-white">Novo contrato</h2>
+      <button type="button" class="fechar text-2xl leading-none text-slate-500 hover:text-white px-2" aria-label="Fechar">×</button>
+    </div>
+    <div id="ctf-corpo" class="p-4 space-y-3 overflow-y-auto scroll-fino"></div>
+    <div class="flex gap-2 p-4 border-t border-slate-800">
+      <button type="button" class="fechar-ctf btn flex-1">Cancelar</button>
+      <button class="btn btn-pri flex-1">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ====================== MODAL CONTRATO (detalhes) ====================== -->
+<dialog id="modal-ct" class="w-[calc(100%-1.5rem)] max-w-3xl rounded-2xl p-0 m-auto border border-slate-700">
+  <div class="flex flex-col max-h-[92dvh]">
+    <div class="flex items-start gap-3 p-4 border-b border-slate-800">
+      <div class="flex-1 min-w-0" id="ctd-cabecalho"></div>
+      <button class="fechar text-2xl leading-none text-slate-500 hover:text-white px-2" aria-label="Fechar">×</button>
+    </div>
+    <div class="overflow-y-auto p-4 space-y-5 text-sm scroll-fino" id="ctd-corpo"></div>
+  </div>
+</dialog>
+
+<!-- ====================== MODAL PAGAMENTO ====================== -->
+<dialog id="modal-pg" class="w-[calc(100%-1.5rem)] max-w-md rounded-2xl p-0 m-auto border border-slate-700">
+  <form id="form-pg" class="flex flex-col">
+    <div class="flex items-center gap-3 p-4 border-b border-slate-800">
+      <h2 class="flex-1 font-bold text-white">Registrar pagamento</h2>
+      <button type="button" class="fechar text-2xl leading-none text-slate-500 hover:text-white px-2" aria-label="Fechar">×</button>
+    </div>
+    <div id="pg-corpo" class="p-4 space-y-3"></div>
+    <div class="flex gap-2 p-4 border-t border-slate-800">
+      <button type="button" class="fechar-pg btn flex-1">Cancelar</button>
+      <button class="btn btn-ok flex-1">Confirmar pagamento</button>
+    </div>
+  </form>
+</dialog>
+<input type="file" id="ct-arquivo" class="hidden" accept="application/pdf,image/*">
 
 <!-- ====================== MODAL BLOCOS ====================== -->
 <dialog id="modal-config" class="w-[calc(100%-1.5rem)] max-w-lg rounded-2xl p-0 m-auto border border-slate-700">
@@ -360,7 +427,7 @@ const DADOS_INICIAIS = [];
 
 /* ================== FIREBASE ================== */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, reauthenticateWithPopup }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot,
   getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp }
@@ -381,9 +448,11 @@ provider.setCustomParameters({ prompt: "select_account" });
 const colProc = collection(db, "processos");
 const docMeta = doc(db, "meta", "estado");
 const docTarefas = doc(db, "meta", "tarefas");
+const docContratos = doc(db, "meta", "contratos");
 
 let processos = [];
 let tarefas = [];
+let contratos = [];
 let filtro = "todos";
 let filtroTarefas = "abertas";
 let unsubs = [];
@@ -490,7 +559,7 @@ function procPorId(id) { return processos.find(p => p.id === id); }
 function tarefaAtrasada(t) { return !t.feito && t.data && parseData(t.data) < hoje(); }
 
 /* ================== NAVEGAÇÃO ================== */
-const VIEWS = ["inicio", "processos", "agenda", "tarefas"];
+const VIEWS = ["inicio", "processos", "agenda", "tarefas", "contratos"];
 function viewAtual() { const v = location.hash.replace("#", ""); return VIEWS.includes(v) ? v : "inicio"; }
 function aplicarView() {
   const v = viewAtual();
@@ -509,6 +578,8 @@ function render() {
   const tAtras = tarefas.filter(t => tarefaAtrasada(t) || (!t.feito && t.data === iso(hoje()))).length;
   for (const id of ["nb-processos", "nb-processos-m"]) { const b = $("#" + id); b.textContent = urg; show(b, urg > 0); }
   for (const id of ["nb-tarefas", "nb-tarefas-m"]) { const b = $("#" + id); b.textContent = tAtras; show(b, tAtras > 0); }
+  const pAtras = todasParcelas().filter(x => parcelaAtrasada(x.pc)).length;
+  for (const id of ["nb-contratos", "nb-contratos-m"]) { const b = $("#" + id); b.textContent = pAtras; show(b, pAtras > 0); }
   $("#lista-processos").innerHTML = processos.filter(p => p.status !== "concluido")
     .map(p => `<option value="${esc(p.numero)} · ${esc(curto(p.autor || p.reu, 40))}"></option>`).join("");
 
@@ -517,6 +588,7 @@ function render() {
   if (v === "processos") renderProcessos();
   if (v === "agenda") renderAgenda();
   if (v === "tarefas") renderTarefas();
+  if (v === "contratos") renderContratos();
   const editando = document.activeElement && $("#det-corpo").contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && document.activeElement.type !== "checkbox";
   if (abertoId && $("#modal-detalhes").open && !editando) preencherDetalhes(abertoId);
 }
@@ -575,6 +647,8 @@ function renderInicio() {
   venc.forEach(({ p, s }) => itens.push({ peso: 0, cor: "bg-red-600", titulo: nomeParte(p), sub: `${s.rotulo} · ${curto(p.proximaAcao, 90)}`, id: p.id }));
   urg.forEach(({ p, s }) => itens.push({ peso: 1 + s.dias / 10, cor: "bg-red-500", titulo: nomeParte(p), sub: `${s.rotulo} (${fmtCurto(p.prazo.dataFatal)}) · ${curto(p.proximaAcao, 90)}`, id: p.id }));
   tAtras.forEach(t => itens.push({ peso: 1.5, cor: "bg-amber-400", titulo: curto(t.texto, 70), sub: `${TIPOS[tipoDe(t)].rotulo} atrasada desde ${fmtCurto(t.data)}`, tarefa: t.id }));
+  todasParcelas().filter(x => parcelaAtrasada(x.pc) || x.pc.vencimento === iso(hoje()))
+    .forEach(({ c, pc }) => itens.push({ peso: parcelaAtrasada(pc) ? 1.4 : 1.7, cor: "bg-emerald-400", titulo: `Parcela ${pc.numero}: ${curto(c.cliente, 50)}`, sub: `${brl(pc.valor)} · ${parcelaAtrasada(pc) ? "vencida em " + fmtCurto(pc.vencimento) : "vence hoje"}`, contrato: c.id }));
   tHoje.forEach(t => itens.push({ peso: 1.6, cor: "bg-sky-400", titulo: curto(t.texto, 70), sub: `${TIPOS[tipoDe(t)].rotulo} hoje${t.hora ? " às " + t.hora : ""}`, tarefa: t.id }));
   sits.filter(x => x.p.prazo?.duvida && x.s.cod !== "vencido" && x.s.cod !== "urgente")
     .forEach(({ p }) => itens.push({ peso: 2, cor: "bg-amber-400", titulo: nomeParte(p), sub: `Conferir contagem: ${curto(p.prazo.duvida, 90)}`, id: p.id }));
@@ -584,11 +658,11 @@ function renderInicio() {
   $("#atencao-n").textContent = `${itens.length} ponto(s)`;
   $("#atencao").innerHTML = itens.map(it => `
     <li class="flex items-start gap-1 px-2 rounded-lg hover:bg-slate-800/60">
-      <button ${it.id ? `data-acao="detalhes" data-id="${esc(it.id)}"` : `data-acao="ir-tarefa" data-tid="${esc(it.tarefa)}"`} class="flex-1 min-w-0 text-left flex items-start gap-3 py-2.5">
+      <button ${it.contrato ? `data-acao="ver-contrato" data-cid="${esc(it.contrato)}"` : it.id ? `data-acao="detalhes" data-id="${esc(it.id)}"` : `data-acao="ir-tarefa" data-tid="${esc(it.tarefa)}"`} class="flex-1 min-w-0 text-left flex items-start gap-3 py-2.5">
         <span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${it.cor}"></span>
         <span class="min-w-0 flex-1"><span class="block text-sm text-slate-100 font-medium truncate">${esc(it.titulo)}</span><span class="block text-xs text-slate-400 break-anywhere">${esc(it.sub)}</span></span>
       </button>
-      <button ${it.id ? `data-acao="editar" data-id="${esc(it.id)}"` : `data-acao="editar-tarefa" data-tid="${esc(it.tarefa)}"`} class="lapis mt-2 shrink-0" title="Editar"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="hidden sm:inline">Editar</span></button>
+      <button ${it.contrato ? `data-acao="ver-contrato" data-cid="${esc(it.contrato)}"` : it.id ? `data-acao="editar" data-id="${esc(it.id)}"` : `data-acao="editar-tarefa" data-tid="${esc(it.tarefa)}"`} class="lapis mt-2 shrink-0" title="Editar"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="hidden sm:inline">Editar</span></button>
     </li>`).join("") || `<li class="px-2 py-6 text-center text-slate-500 text-sm">Tudo em ordem por aqui.</li>`;
 
   // Anéis
@@ -744,9 +818,16 @@ function eventosDoDia(k) {
   const ev = [];
   processos.filter(p => p.status !== "concluido" && p.prazo?.dataFatal === k).forEach(p => ev.push({ tipo: "prazo", p }));
   tarefas.filter(t => t.data === k && !t.feito).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99")).forEach(t => ev.push({ tipo: "tarefa", t }));
+  todasParcelas().filter(x => !x.pc.pago && x.pc.vencimento === k).forEach(x => ev.push({ tipo: "parcela", ...x }));
   return ev;
 }
 function itemEvento(e, comData = false) {
+  if (e.tipo === "parcela") {
+    return `<li><button data-acao="ver-contrato" data-cid="${esc(e.c.id)}" class="w-full text-left flex gap-3 px-2 py-2.5 rounded-lg hover:bg-slate-800/60">
+      <span class="mt-1.5 w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span class="min-w-0 flex-1"><span class="block text-sm text-slate-100 font-medium">${comData ? `<span class="text-slate-400 font-normal">${fmtCurto(e.pc.vencimento)} · </span>` : ""}Parcela ${esc(e.pc.numero)}: ${esc(curto(e.c.cliente, 50))}</span>
+      <span class="block text-xs text-slate-400">${brl(e.pc.valor)}${parcelaAtrasada(e.pc) ? ' · <span class="text-red-300">atrasada</span>' : ""}</span></span></button></li>`;
+  }
   if (e.tipo === "prazo") {
     const p = e.p;
     return `<li><button data-acao="detalhes" data-id="${esc(p.id)}" class="w-full text-left flex gap-3 px-2 py-2.5 rounded-lg hover:bg-slate-800/60">
@@ -773,13 +854,15 @@ function renderAgenda() {
     const ev = eventosDoDia(k);
     const np = ev.filter(e => e.tipo === "prazo" || (e.t && tipoDe(e.t) === "prazo")).length;
     const nc = ev.filter(e => e.t && ehCompromisso(e.t)).length;
-    const nt = ev.length - np - nc;
+    const npg = ev.filter(e => e.tipo === "parcela").length;
+    const nt = ev.length - np - nc - npg;
     const sel = calDiaSel === k;
     g += `<button data-cal="${k}" class="cal-dia rounded-lg p-1 md:p-1.5 text-left border ${sel ? "border-blue-400 bg-blue-500/15" : k === hk ? "border-blue-500/50 bg-blue-500/5" : "border-slate-800/80 bg-slate-900/40"} ${fora ? "opacity-35" : ""} hover:border-slate-500">
       <span class="text-xs ${k === hk ? "text-blue-300 font-bold" : "text-slate-300"}">${d.getDate()}</span>
       <span class="flex flex-wrap gap-1 mt-1">
         ${np ? `<span class="text-[10px] font-bold px-1 rounded bg-red-500/25 text-red-200">${np}<span class="hidden md:inline"> prazo${np > 1 ? "s" : ""}</span></span>` : ""}
         ${nc ? `<span class="text-[10px] font-bold px-1 rounded bg-violet-500/25 text-violet-200">${nc}<span class="hidden md:inline"> compr.</span></span>` : ""}
+        ${npg ? `<span class="text-[10px] font-bold px-1 rounded bg-emerald-500/25 text-emerald-200">${npg}<span class="hidden md:inline"> R$</span></span>` : ""}
         ${nt ? `<span class="text-[10px] font-bold px-1 rounded bg-sky-500/25 text-sky-200">${nt}<span class="hidden md:inline"> tarefa${nt > 1 ? "s" : ""}</span></span>` : ""}
       </span></button>`;
   }
@@ -899,6 +982,7 @@ function preencherDetalhes(id) {
         <option value="providencia" ${categoria(p) === "providencia" ? "selected" : ""}>Precisamos nos manifestar ou agir</option>
         <option value="aguardar" ${categoria(p) === "aguardar" ? "selected" : ""}>Apenas aguardar</option>
       </select></label>`}
+    ${(() => { const cs = contratos.filter(c => (c.processoIds || []).includes(p.id)); return cs.length ? `<div><p class="rotulo mb-2">Contrato</p>${cs.map(c => `<button data-acao="ver-contrato" data-cid="${esc(c.id)}" class="lapis mr-2">${esc(curto(c.cliente, 40))} · ${esc(resumoPagamento(c))}</button>`).join("")}</div>` : ""; })()}
     <div>
       <p class="rotulo mb-2">Tarefas deste processo</p>
       <ul class="divide-y divide-slate-800">${tps.map(linhaTarefa).join("") || '<li class="text-slate-500 py-1">Nenhuma tarefa.</li>'}</ul>
@@ -1046,6 +1130,360 @@ $("#form-config").addEventListener("submit", async (e) => {
   catch (err) { toast("Erro ao salvar: " + err.code); }
 });
 
+
+/* ================== CONTRATOS ================== */
+const MEIOS = { pix: "Pix", boleto: "Boleto", transferencia: "Transferência", cartao: "Cartão", dinheiro: "Dinheiro", alvara: "Alvará / RPV", outro: "Outro" };
+const TIPOS_HON = { parcelado: "Valor fixo (parcelas)", avista: "Valor fixo (à vista)", exito: "Só êxito (% do resultado)", misto: "Fixo + êxito" };
+const ST_CT = { ativo: { r: "Ativo", c: "bg-blue-500/15 text-blue-300 ring-1 ring-blue-500/40" }, quitado: { r: "Quitado", c: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/40" },
+  suspenso: { r: "Suspenso", c: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/40" }, encerrado: { r: "Encerrado", c: "bg-slate-700 text-slate-300" } };
+const TIPOS_ANEXO = { contrato: "Contrato", procuracao: "Procuração", declaracao: "Declaração", outro: "Outro" };
+let filtroCt = "ativo";
+
+function brl(v) { return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+function num(v) { if (typeof v === "number") return v; return Number(String(v || "").replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, "")) || 0; }
+function ctPorId(id) { return contratos.find(c => c.id === id); }
+function parcelaAtrasada(pc) { return !pc.pago && pc.vencimento && parseData(pc.vencimento) < hoje(); }
+function todasParcelas() { return contratos.filter(c => c.status !== "encerrado").flatMap(c => (c.parcelas || []).map(pc => ({ c, pc }))); }
+function totais(c) {
+  const ps = c.parcelas || [];
+  const pago = ps.filter(x => x.pago).reduce((a, x) => a + num(x.valor), 0);
+  const previsto = ps.reduce((a, x) => a + num(x.valor), 0);
+  return { pago, previsto, aberto: previsto - pago, atrasado: ps.filter(parcelaAtrasada).reduce((a, x) => a + num(x.valor), 0), nAtras: ps.filter(parcelaAtrasada).length };
+}
+function resumoPagamento(c) { const t = totais(c); return t.previsto ? `${brl(t.pago)} de ${brl(t.previsto)}` : (TIPOS_HON[c.tipoHonorario] || "—"); }
+function proximaParcela(c) { return (c.parcelas || []).filter(x => !x.pago).sort((a, b) => (a.vencimento || "9").localeCompare(b.vencimento || "9"))[0]; }
+async function salvarContratos(lista) {
+  contratos = lista; render();
+  if (abertoCt && $("#modal-ct").open) preencherContrato(abertoCt);
+  try { await setDoc(docContratos, { itens: lista, atualizadoEm: serverTimestamp() }, { merge: true }); }
+  catch (e) { console.error(e); toast("Erro ao salvar contrato: " + e.code); }
+}
+function atualizarContrato(id, fn) { return salvarContratos(contratos.map(c => c.id === id ? fn(structuredClone(c)) : c)); }
+
+function renderContratos() {
+  $$("#ct-filtros .chip").forEach(b => b.classList.toggle("on", b.dataset.cf === filtroCt));
+  const ativos = contratos.filter(c => c.status === "ativo");
+  $("#ct-sub").textContent = `${ativos.length} ativo(s) · ${contratos.length} no total`;
+  const ps = todasParcelas();
+  const mesIni = new Date(hoje().getFullYear(), hoje().getMonth(), 1), mesFim = new Date(hoje().getFullYear(), hoje().getMonth() + 1, 0);
+  const noMes = x => { const d = parseData(x); return d && d >= mesIni && d <= mesFim; };
+  const aReceberMes = ps.filter(x => !x.pc.pago && noMes(x.pc.vencimento)).reduce((a, x) => a + num(x.pc.valor), 0);
+  const recebidoMes = ps.filter(x => x.pc.pago && noMes(x.pc.pagoEm)).reduce((a, x) => a + num(x.pc.valor), 0);
+  const atrasado = ps.filter(x => parcelaAtrasada(x.pc));
+  const card = (r, v, sub, cor) => `<div class="card p-4"><p class="rotulo">${r}</p><p class="text-2xl font-bold mt-1 ${cor}">${v}</p><p class="text-xs text-slate-400">${sub}</p></div>`;
+  $("#ct-kpis").innerHTML =
+    card("Contratos ativos", ativos.length, `${contratos.filter(c => c.status === "quitado").length} quitado(s)`, "text-white") +
+    card("A receber no mês", brl(aReceberMes), mesIni.toLocaleDateString("pt-BR", { month: "long" }), "text-white") +
+    card("Recebido no mês", brl(recebidoMes), "parcelas marcadas como pagas", "text-emerald-300") +
+    card("Em atraso", brl(atrasado.reduce((a, x) => a + num(x.pc.valor), 0)), `${atrasado.length} parcela(s)`, atrasado.length ? "text-red-300" : "text-white");
+
+  const lim = iso(addDias(hoje(), 30));
+  const prox = ps.filter(x => !x.pc.pago && x.pc.vencimento && x.pc.vencimento <= lim).sort((a, b) => a.pc.vencimento.localeCompare(b.pc.vencimento));
+  $("#ct-parcelas").innerHTML = prox.map(({ c, pc }) => `
+    <li class="flex items-center gap-3 px-2 py-2.5">
+      <span class="w-2 h-2 rounded-full shrink-0 ${parcelaAtrasada(pc) ? "bg-red-500" : "bg-emerald-400"}"></span>
+      <button data-acao="ver-contrato" data-cid="${esc(c.id)}" class="min-w-0 flex-1 text-left">
+        <span class="block text-sm text-slate-100 truncate">${esc(c.cliente)} · parcela ${esc(pc.numero)}</span>
+        <span class="block text-xs ${parcelaAtrasada(pc) ? "text-red-300" : "text-slate-400"}">${parcelaAtrasada(pc) ? "venceu" : "vence"} em ${fmt(pc.vencimento)}</span></button>
+      <b class="text-white text-sm">${brl(pc.valor)}</b>
+      <button data-pagar="${esc(c.id)}|${esc(pc.id)}" class="btn btn-ok !py-1.5 !px-3 !text-xs">Pago</button>
+    </li>`).join("") || `<li class="px-2 py-4 text-slate-500 text-sm">Nenhuma parcela em aberto nos próximos 30 dias.</li>`;
+
+  const q = $("#ct-busca").value.trim().toLowerCase();
+  const lista = contratos.filter(c => {
+    if (filtroCt === "ativo") return c.status === "ativo";
+    if (filtroCt === "quitado") return c.status === "quitado";
+    if (filtroCt === "atraso") return totais(c).nAtras > 0;
+    return true;
+  }).filter(c => !q || [c.cliente, c.observacoes, ...(c.processoIds || []).map(id => procPorId(id)?.numero || "")].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => totais(b).nAtras - totais(a).nAtras || String(a.cliente).localeCompare(String(b.cliente)));
+  $("#ct-lista").innerHTML = lista.map(cardContrato).join("") || `<p class="text-slate-500 text-center py-8 md:col-span-2">${contratos.length ? "Nenhum contrato neste filtro." : "Nenhum contrato ainda. Use “+ Novo contrato”."}</p>`;
+}
+function cardContrato(c) {
+  const t = totais(c), st = ST_CT[c.status] || ST_CT.ativo, pr = proximaParcela(c);
+  const pct = t.previsto ? Math.round(t.pago / t.previsto * 100) : 0;
+  const procs = (c.processoIds || []).map(procPorId).filter(Boolean);
+  return `<article class="card card-hover p-4 flex flex-col gap-3 ${t.nAtras ? "!border-red-600/70" : ""}">
+    <div class="flex items-start gap-2">
+      <div class="flex-1 min-w-0"><p class="font-semibold text-white break-anywhere">${esc(c.cliente || "(sem nome)")}</p>
+        <p class="text-xs text-slate-500">${esc(TIPOS_HON[c.tipoHonorario] || "")}${c.percentualExito ? ` · êxito ${esc(c.percentualExito)}%` : ""}</p></div>
+      <span class="shrink-0 text-xs font-semibold rounded-full px-2.5 py-1 ${st.c}">${st.r}</span>
+    </div>
+    ${procs.length ? `<p class="text-xs text-slate-400 break-anywhere">${procs.map(p => esc(p.numero)).join(" · ")}</p>` : ""}
+    ${t.previsto ? `<div><div class="flex justify-between text-xs text-slate-400 mb-1"><span>Recebido ${brl(t.pago)}</span><span>de ${brl(t.previsto)}</span></div>
+      <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full rounded-full bg-emerald-500" style="width:${pct}%"></div></div></div>` : ""}
+    <div class="text-xs flex flex-wrap gap-x-3 gap-y-1">
+      ${t.nAtras ? `<span class="text-red-300 font-semibold">${t.nAtras} parcela(s) em atraso · ${brl(t.atrasado)}</span>` : ""}
+      ${pr ? `<span class="text-slate-300">Próxima: ${brl(pr.valor)} em ${fmt(pr.vencimento)}</span>` : ""}
+      <span class="text-slate-500">${(c.anexos || []).length} anexo(s)</span>
+    </div>
+    <button data-acao="ver-contrato" data-cid="${esc(c.id)}" class="btn !py-2.5">Abrir contrato</button>
+  </article>`;
+}
+
+/* ---------- formulário ---------- */
+let editandoCt = null;
+function gerarParcelas(total, n, primeiro, inicioNum = 1) {
+  const parc = [], base = Math.floor(total / n * 100) / 100; let resto = Math.round((total - base * n) * 100) / 100;
+  const d0 = parseData(primeiro) || hoje();
+  for (let i = 0; i < n; i++) {
+    const d = new Date(d0.getFullYear(), d0.getMonth() + i, Math.min(d0.getDate(), 28 + (d0.getDate() > 28 ? 0 : 0)));
+    const dd = new Date(d0.getFullYear(), d0.getMonth() + i + 1, 0); // último dia do mês
+    const venc = new Date(d.getFullYear(), d.getMonth(), Math.min(d0.getDate(), dd.getDate()));
+    parc.push({ id: novoId(), numero: String(inicioNum + i), valor: i === n - 1 ? Math.round((base + resto) * 100) / 100 : base, vencimento: iso(venc), pago: false });
+  }
+  return parc;
+}
+function abrirFormContrato(id) {
+  const c = id ? ctPorId(id) : { status: "ativo", tipoHonorario: "parcelado", inicio: iso(hoje()), processoIds: [] };
+  editandoCt = id || null;
+  $("#ctf-titulo").textContent = id ? "Editar contrato" : "Novo contrato";
+  const procsTxt = (c.processoIds || []).map(procPorId).filter(Boolean).map(p => `${p.numero} · ${curto(p.autor || p.reu, 40)}`).join("\n");
+  $("#ctf-corpo").innerHTML = `
+    <label class="block"><span class="rotulo">Cliente</span><input name="cliente" required value="${esc(c.cliente || "")}" class="inp mt-1" placeholder="Nome do cliente"></label>
+    <label class="block"><span class="rotulo">Processos vinculados (um por linha, opcional)</span>
+      <textarea name="processos" rows="2" class="inp mt-1 font-mono !text-sm" placeholder="Digite o número ou o nome da parte e escolha da lista">${esc(procsTxt)}</textarea>
+      <input id="ctf-add-proc" list="lista-processos" class="inp mt-2 !py-2 !text-sm" placeholder="+ adicionar processo da lista"></label>
+    <div class="grid md:grid-cols-2 gap-3">
+      <label class="block"><span class="rotulo">Tipo de honorário</span><select name="tipoHonorario" class="inp mt-1">${Object.entries(TIPOS_HON).map(([k, v]) => `<option value="${k}" ${c.tipoHonorario === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+      <label class="block"><span class="rotulo">Situação</span><select name="status" class="inp mt-1">${Object.entries(ST_CT).map(([k, v]) => `<option value="${k}" ${c.status === k ? "selected" : ""}>${v.r}</option>`).join("")}</select></label>
+      <label class="block"><span class="rotulo">Data do contrato</span><input name="inicio" type="date" value="${esc(c.inicio || "")}" class="inp mt-1"></label>
+      <label class="block"><span class="rotulo">% de êxito (se houver)</span><input name="percentualExito" inputmode="decimal" value="${esc(c.percentualExito || "")}" class="inp mt-1" placeholder="Ex.: 30"></label>
+    </div>
+    ${id ? "" : `<div class="card !rounded-xl p-3 space-y-3">
+      <p class="rotulo">Gerar parcelas (opcional)</p>
+      <div class="grid grid-cols-3 gap-3">
+        <label class="block"><span class="text-xs text-slate-400">Valor total (R$)</span><input name="valorTotal" inputmode="decimal" class="inp mt-1" placeholder="3.000,00"></label>
+        <label class="block"><span class="text-xs text-slate-400">Nº de parcelas</span><input name="nParcelas" type="number" min="1" max="120" value="1" class="inp mt-1"></label>
+        <label class="block"><span class="text-xs text-slate-400">1º vencimento</span><input name="primeiroVenc" type="date" value="${iso(hoje())}" class="inp mt-1"></label>
+      </div>
+      <p class="text-xs text-slate-500">As parcelas são mensais e podem ser ajustadas uma a uma depois.</p></div>`}
+    <label class="block"><span class="rotulo">Observações</span><textarea name="observacoes" rows="2" class="inp mt-1">${esc(c.observacoes || "")}</textarea></label>`;
+  $("#ctf-add-proc").addEventListener("change", e => { const ta = $("#ctf-corpo [name=processos]"); if (e.target.value) { ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + e.target.value; e.target.value = ""; } });
+  $("#modal-ct-form").showModal();
+}
+$("#form-ct").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const linhas = String(f.get("processos") || "").split("\n").map(l => l.trim()).filter(Boolean);
+  const processoIds = [], naoAchei = [];
+  linhas.forEach(l => { const p = processoDoTexto(l); p ? processoIds.push(p.id) : naoAchei.push(l); });
+  if (naoAchei.length) { toast(`Processo não encontrado: ${curto(naoAchei[0], 40)}`); return; }
+  const dados = { cliente: String(f.get("cliente")).trim(), processoIds: [...new Set(processoIds)], tipoHonorario: f.get("tipoHonorario"), status: f.get("status"),
+    inicio: f.get("inicio") || "", percentualExito: String(f.get("percentualExito") || "").trim(), observacoes: String(f.get("observacoes") || "").trim() };
+  if (editandoCt) {
+    await atualizarContrato(editandoCt, c => ({ ...c, ...dados }));
+    toast("Contrato atualizado");
+  } else {
+    const total = num(f.get("valorTotal")), n = Math.max(1, Math.min(120, parseInt(f.get("nParcelas")) || 1));
+    const novo = { id: novoId(), ...dados, parcelas: total > 0 ? gerarParcelas(total, n, f.get("primeiroVenc")) : [], anexos: [], criadoEm: new Date().toISOString() };
+    await salvarContratos([...contratos, novo]);
+    toast("Contrato criado");
+    setTimeout(() => abrirContrato(novo.id), 100);
+  }
+  $("#modal-ct-form").close();
+});
+$("#modal-ct-form .fechar-ctf").addEventListener("click", () => $("#modal-ct-form").close());
+$("#ct-novo").addEventListener("click", () => abrirFormContrato(null));
+$("#ct-busca").addEventListener("input", renderContratos);
+
+/* ---------- detalhes ---------- */
+let abertoCt = null;
+function abrirContrato(id) { abertoCt = id; preencherContrato(id); if (!$("#modal-ct").open) $("#modal-ct").showModal(); }
+function linkArquivo(a) { return a?.link ? `<a href="${esc(urlSegura(a.link))}" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:underline break-anywhere">${esc(a.nome || "arquivo")}</a>` : ""; }
+function preencherContrato(id) {
+  const c = ctPorId(id); if (!c) { $("#modal-ct").close(); return; }
+  const t = totais(c), st = ST_CT[c.status] || ST_CT.ativo;
+  const procs = (c.processoIds || []).map(procPorId).filter(Boolean);
+  $("#ctd-cabecalho").innerHTML = `<p class="font-bold text-white text-lg break-anywhere">${esc(c.cliente)}</p>
+    <p class="text-xs text-slate-500">${esc(TIPOS_HON[c.tipoHonorario] || "")}${c.percentualExito ? ` · êxito ${esc(c.percentualExito)}%` : ""}${c.inicio ? ` · desde ${fmt(c.inicio)}` : ""}</p>
+    <span class="inline-block mt-1 text-xs font-semibold rounded-full px-2.5 py-1 ${st.c}">${st.r}</span>`;
+  const bloco = "bg-slate-950/50 border border-slate-800 rounded-xl p-3";
+  const parcelas = (c.parcelas || []).slice().sort((a, b) => (a.vencimento || "9").localeCompare(b.vencimento || "9"));
+  $("#ctd-corpo").innerHTML = `
+    <div class="flex flex-wrap gap-2">
+      <button data-ct-editar class="lapis">Editar dados</button>
+      ${procs.map(p => `<button data-acao="detalhes" data-id="${esc(p.id)}" class="lapis">${esc(p.numero)}</button>`).join("")}
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+      <div class="${bloco}"><p class="text-xs text-slate-500">Previsto</p><p class="font-semibold text-white">${brl(t.previsto)}</p></div>
+      <div class="${bloco}"><p class="text-xs text-slate-500">Recebido</p><p class="font-semibold text-emerald-300">${brl(t.pago)}</p></div>
+      <div class="${bloco}"><p class="text-xs text-slate-500">Em aberto</p><p class="font-semibold text-white">${brl(t.aberto)}</p></div>
+      <div class="${bloco}"><p class="text-xs text-slate-500">Em atraso</p><p class="font-semibold ${t.atrasado ? "text-red-300" : "text-white"}">${brl(t.atrasado)}</p></div>
+    </div>
+    ${c.observacoes ? `<p class="${bloco} whitespace-pre-line text-slate-300">${esc(c.observacoes)}</p>` : ""}
+
+    <div>
+      <div class="flex items-center justify-between mb-2"><p class="rotulo">Parcelas e pagamentos</p><button data-ct-addparc class="lapis">+ Parcela</button></div>
+      <div class="overflow-x-auto -mx-1"><table class="w-full text-sm min-w-[34rem]">
+        <thead><tr class="text-left text-xs text-slate-500"><th class="p-1.5">Nº</th><th class="p-1.5">Vencimento</th><th class="p-1.5">Valor</th><th class="p-1.5">Situação</th><th class="p-1.5">Comprovante</th><th></th></tr></thead>
+        <tbody>${parcelas.map(pc => `<tr class="border-t border-slate-800 align-top">
+          <td class="p-1.5 text-slate-400">${esc(pc.numero)}</td>
+          <td class="p-1.5"><input type="date" value="${esc(pc.vencimento || "")}" data-pc-campo="vencimento" data-pc="${esc(pc.id)}" class="inp !py-1 !px-2 !text-xs !w-36"></td>
+          <td class="p-1.5"><input inputmode="decimal" value="${esc(String(pc.valor ?? "").replace(".", ","))}" data-pc-campo="valor" data-pc="${esc(pc.id)}" class="inp !py-1 !px-2 !text-xs !w-24"></td>
+          <td class="p-1.5">${pc.pago ? `<span class="text-emerald-300 text-xs font-semibold">Pago ${fmt(pc.pagoEm)}</span><br><span class="text-xs text-slate-500">${esc(MEIOS[pc.meio] || "")}</span>`
+            : parcelaAtrasada(pc) ? `<span class="text-red-300 text-xs font-semibold">Atrasada</span>` : `<span class="text-slate-400 text-xs">Em aberto</span>`}</td>
+          <td class="p-1.5 text-xs">${pc.comprovante ? linkArquivo(pc.comprovante) : `<button data-upload="comprovante|${esc(pc.id)}" class="text-sky-300 hover:underline">enviar</button>`}</td>
+          <td class="p-1.5 text-right whitespace-nowrap">
+            ${pc.pago ? `<button data-pc-desfazer="${esc(pc.id)}" class="text-xs text-slate-400 hover:text-white">desfazer</button>` : `<button data-pagar="${esc(c.id)}|${esc(pc.id)}" class="btn btn-ok !py-1 !px-2.5 !text-xs">Pago</button>`}
+            <button data-pc-del="${esc(pc.id)}" class="text-slate-600 hover:text-red-400 ml-1" title="Excluir parcela">×</button></td>
+        </tr>`).join("") || `<tr><td colspan="6" class="p-2 text-slate-500">Sem parcelas. Use “+ Parcela”.</td></tr>`}</tbody>
+      </table></div>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-2"><p class="rotulo">Documentos (Google Drive)</p>
+        <div class="flex gap-2"><button data-upload="contrato" class="lapis">+ Contrato</button><button data-upload="procuracao" class="lapis">+ Procuração</button><button data-upload="outro" class="lapis">+ Outro</button></div></div>
+      <ul class="space-y-1.5">${(c.anexos || []).map(a => `<li class="flex items-center gap-2 ${bloco} !py-2">
+        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">${esc(TIPOS_ANEXO[a.tipo] || "Arquivo")}</span>
+        <span class="flex-1 min-w-0">${linkArquivo(a)}</span><span class="text-xs text-slate-500 shrink-0">${a.enviadoEm ? fmt(a.enviadoEm.slice(0, 10)) : ""}</span>
+        <button data-anexo-del="${esc(a.id)}" class="text-slate-600 hover:text-red-400" title="Remover">×</button></li>`).join("") || `<li class="text-slate-500">Nenhum documento anexado.</li>`}</ul>
+      <p class="text-xs text-slate-500 mt-2">Os arquivos vão para a pasta “Painel de Prazos – Contratos” no seu Google Drive, visível só para você.</p>
+    </div>
+    <div class="pt-2 border-t border-slate-800 flex justify-end"><button data-ct-excluir class="btn !border-red-500/40 !text-red-300 !py-2 !text-xs">Excluir contrato</button></div>`;
+}
+$("#ctd-corpo").addEventListener("change", (e) => {
+  const inp = e.target.closest("[data-pc-campo]"); if (!inp) return;
+  const campo = inp.dataset.pcCampo, val = campo === "valor" ? num(inp.value) : inp.value;
+  atualizarContrato(abertoCt, c => { c.parcelas = c.parcelas.map(pc => pc.id === inp.dataset.pc ? { ...pc, [campo]: val } : pc); return c; });
+});
+$("#ctd-corpo").addEventListener("click", async (e) => {
+  const c = ctPorId(abertoCt); if (!c) return;
+  if (e.target.closest("[data-ct-editar]")) { abrirFormContrato(c.id); return; }
+  if (e.target.closest("[data-ct-addparc]")) {
+    const ult = (c.parcelas || []).slice().sort((a, b) => (a.vencimento || "").localeCompare(b.vencimento || "")).pop();
+    const d = ult?.vencimento ? parseData(ult.vencimento) : hoje();
+    const venc = ult ? new Date(d.getFullYear(), d.getMonth() + 1, d.getDate()) : d;
+    await atualizarContrato(c.id, x => { x.parcelas = [...(x.parcelas || []), { id: novoId(), numero: String((x.parcelas || []).length + 1), valor: ult ? num(ult.valor) : 0, vencimento: iso(venc), pago: false }]; return x; });
+    return;
+  }
+  const des = e.target.closest("[data-pc-desfazer]");
+  if (des) { await atualizarContrato(c.id, x => { x.parcelas = x.parcelas.map(pc => pc.id === des.dataset.pcDesfazer ? { ...pc, pago: false, pagoEm: "", meio: "" } : pc); return x; }); return; }
+  const del = e.target.closest("[data-pc-del]");
+  if (del && confirm("Excluir esta parcela?")) { await atualizarContrato(c.id, x => { x.parcelas = x.parcelas.filter(pc => pc.id !== del.dataset.pcDel); return x; }); return; }
+  const adel = e.target.closest("[data-anexo-del]");
+  if (adel && confirm("Remover este documento do contrato? O arquivo vai para a lixeira do seu Drive.")) {
+    const a = (c.anexos || []).find(x => x.id === adel.dataset.anexoDel);
+    await atualizarContrato(c.id, x => { x.anexos = x.anexos.filter(y => y.id !== a.id); return x; });
+    if (a?.driveId) driveLixeira(a.driveId).catch(() => {});
+    return;
+  }
+  if (e.target.closest("[data-ct-excluir]") && confirm(`Excluir o contrato de ${c.cliente}? Os arquivos continuam no seu Drive.`)) {
+    await salvarContratos(contratos.filter(x => x.id !== c.id)); $("#modal-ct").close(); toast("Contrato excluído");
+  }
+});
+$("#modal-ct").addEventListener("close", () => { abertoCt = null; });
+
+/* ---------- pagamento ---------- */
+let pagando = null;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pagar]"); if (!b) return;
+  const [cid, pid] = b.dataset.pagar.split("|"); const c = ctPorId(cid), pc = c?.parcelas.find(x => x.id === pid); if (!pc) return;
+  pagando = { cid, pid };
+  $("#pg-corpo").innerHTML = `
+    <p class="text-sm text-slate-300">${esc(c.cliente)} · parcela ${esc(pc.numero)} · <b class="text-white">${brl(pc.valor)}</b></p>
+    <div class="grid grid-cols-2 gap-3">
+      <label class="block"><span class="rotulo">Pago em</span><input name="pagoEm" type="date" value="${iso(hoje())}" class="inp mt-1" required></label>
+      <label class="block"><span class="rotulo">Valor recebido</span><input name="valor" inputmode="decimal" value="${esc(String(pc.valor).replace(".", ","))}" class="inp mt-1"></label>
+    </div>
+    <div><span class="rotulo">Meio de pagamento</span><div class="flex flex-wrap gap-2 mt-1">${Object.entries(MEIOS).map(([k, v], i) => `
+      <label class="cursor-pointer"><input type="radio" name="meio" value="${k}" class="peer sr-only" ${i === 0 ? "checked" : ""}><span class="chip inline-block peer-checked:bg-slate-100 peer-checked:text-slate-900">${v}</span></label>`).join("")}</div></div>
+    <label class="block"><span class="rotulo">Comprovante (opcional)</span><input name="arquivo" type="file" accept="application/pdf,image/*" class="block mt-1 text-sm text-slate-300"></label>`;
+  $("#modal-pg").showModal();
+});
+$("#form-pg").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (!pagando) return;
+  const f = new FormData(e.target), arq = f.get("arquivo");
+  const btn = e.target.querySelector(".btn-ok"); btn.disabled = true; btn.textContent = "Salvando…";
+  try {
+    let comprovante = null;
+    if (arq && arq.size) { const c = ctPorId(pagando.cid); comprovante = await enviarAoDrive(arq, c, `Comprovante parcela ${c.parcelas.find(x => x.id === pagando.pid)?.numero}`); }
+    await atualizarContrato(pagando.cid, c => {
+      c.parcelas = c.parcelas.map(pc => pc.id === pagando.pid ? { ...pc, pago: true, pagoEm: f.get("pagoEm"), meio: f.get("meio"), valor: num(f.get("valor")), ...(comprovante ? { comprovante } : {}) } : pc);
+      if (c.parcelas.length && c.parcelas.every(pc => pc.pago) && c.tipoHonorario !== "exito" && c.tipoHonorario !== "misto") c.status = "quitado";
+      return c;
+    });
+    $("#modal-pg").close(); toast("Pagamento registrado");
+  } catch (err) { console.error(err); toast("Erro: " + (err.message || err.code)); }
+  finally { btn.disabled = false; btn.textContent = "Confirmar pagamento"; pagando = null; }
+});
+$("#modal-pg .fechar-pg").addEventListener("click", () => $("#modal-pg").close());
+
+/* ---------- uploads ---------- */
+let uploadAlvo = null;
+$("#ctd-corpo").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-upload]"); if (!b) return;
+  uploadAlvo = b.dataset.upload; $("#ct-arquivo").value = ""; $("#ct-arquivo").click();
+});
+$("#ct-arquivo").addEventListener("change", async (e) => {
+  const arq = e.target.files[0], c = ctPorId(abertoCt); if (!arq || !c || !uploadAlvo) return;
+  const [tipo, pid] = uploadAlvo.split("|");
+  toast("Enviando para o Google Drive…", 15000);
+  try {
+    const rotulo = tipo === "comprovante" ? `Comprovante parcela ${c.parcelas.find(x => x.id === pid)?.numero}` : TIPOS_ANEXO[tipo];
+    const info = await enviarAoDrive(arq, c, rotulo);
+    await atualizarContrato(c.id, x => {
+      if (tipo === "comprovante") x.parcelas = x.parcelas.map(pc => pc.id === pid ? { ...pc, comprovante: info } : pc);
+      else x.anexos = [...(x.anexos || []), { id: novoId(), tipo, ...info }];
+      return x;
+    });
+    toast("Arquivo enviado");
+  } catch (err) { console.error(err); toast("Erro ao enviar: " + (err.message || err.code), 6000); }
+  uploadAlvo = null;
+});
+
+/* ---------- Google Drive (escopo drive.file: o painel só enxerga o que ele mesmo criou) ---------- */
+const DRIVE_ESCOPO = "https://www.googleapis.com/auth/drive.file";
+let driveToken = null, driveTokenAte = 0;
+async function tokenDrive() {
+  if (driveToken && Date.now() < driveTokenAte) return driveToken;
+  const prov = new GoogleAuthProvider(); prov.addScope(DRIVE_ESCOPO);
+  prov.setCustomParameters({ login_hint: auth.currentUser?.email || "" });
+  const r = await reauthenticateWithPopup(auth.currentUser, prov);
+  const cred = GoogleAuthProvider.credentialFromResult(r);
+  if (!cred?.accessToken) throw new Error("O Google não liberou o acesso ao Drive.");
+  driveToken = cred.accessToken; driveTokenAte = Date.now() + 50 * 60 * 1000;
+  return driveToken;
+}
+async function driveFetch(url, opts = {}) {
+  const tk = await tokenDrive();
+  const r = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: "Bearer " + tk } });
+  if (r.status === 401) { driveToken = null; throw new Error("Acesso ao Drive expirou. Tente de novo."); }
+  if (!r.ok) { const t = await r.text(); throw new Error("Drive " + r.status + ": " + t.slice(0, 160)); }
+  return r.json();
+}
+async function criarPasta(nome, pai) {
+  const meta = { name: nome, mimeType: "application/vnd.google-apps.folder", ...(pai ? { parents: [pai] } : {}) };
+  return (await driveFetch("https://www.googleapis.com/drive/v3/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(meta) })).id;
+}
+async function pastaRaiz() {
+  const m = await getDoc(docMeta); let id = m.exists() ? m.data().drivePastaContratos : "";
+  if (id) { try { const f = await driveFetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=id,trashed`); if (!f.trashed) return id; } catch {} }
+  id = await criarPasta("Painel de Prazos – Contratos");
+  await setDoc(docMeta, { drivePastaContratos: id }, { merge: true });
+  return id;
+}
+async function pastaDoContrato(c) {
+  if (c.drivePasta) return c.drivePasta;
+  const id = await criarPasta(c.cliente || "Contrato", await pastaRaiz());
+  await atualizarContrato(c.id, x => ({ ...x, drivePasta: id }));
+  return id;
+}
+async function enviarAoDrive(arq, c, rotulo) {
+  if (arq.size > 30 * 1024 * 1024) throw new Error("Arquivo maior que 30 MB.");
+  const pasta = await pastaDoContrato(c);
+  const nome = `${iso(hoje())} ${rotulo} - ${c.cliente}${arq.name.includes(".") ? arq.name.slice(arq.name.lastIndexOf(".")) : ""}`;
+  const form = new FormData();
+  form.append("metadata", new Blob([JSON.stringify({ name: nome, parents: [pasta] })], { type: "application/json" }));
+  form.append("file", arq);
+  const f = await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink", { method: "POST", body: form });
+  return { driveId: f.id, nome: f.name, link: f.webViewLink, enviadoEm: new Date().toISOString() };
+}
+function driveLixeira(id) {
+  return driveFetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=id`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) });
+}
+document.addEventListener("click", (e) => { const f = e.target.closest("[data-cf]"); if (f) { filtroCt = f.dataset.cf; renderContratos(); } });
+
 /* ================== ESCRITA NO FIRESTORE ================== */
 function salvar(id, dados) {
   return updateDoc(doc(colProc, id), { ...dados, atualizadoEm: serverTimestamp() }).catch(e => { console.error(e); toast("Erro ao salvar: " + e.code); });
@@ -1067,6 +1505,7 @@ document.addEventListener("click", async (e) => {
 
   const b = e.target.closest("[data-acao]"); if (!b) return;
   const id = b.dataset.id;
+  if (b.dataset.acao === "ver-contrato") { abrirContrato(b.dataset.cid); return; }
   if (b.dataset.acao === "editar") { abrirEditarProcesso(id); return; }
   if (b.dataset.acao === "editar-tarefa") { abrirEditarTarefa(b.dataset.tid); return; }
   if (b.dataset.acao === "ir-tarefa") { location.hash = "#tarefas"; setTimeout(() => document.getElementById("tarefa-" + b.dataset.tid)?.scrollIntoView({ block: "center" }), 80); }
@@ -1219,6 +1658,10 @@ onAuthStateChanged(auth, async (user) => {
   }, (e) => { console.error(e); setSync("Erro de acesso ao banco: " + e.code); }));
   unsubs.push(onSnapshot(docMeta, (snap) => {
     blocos = (snap.exists() && Array.isArray(snap.data().blocos)) ? snap.data().blocos : [];
+    render();
+  }, (e) => console.error(e)));
+  unsubs.push(onSnapshot(docContratos, (snap) => {
+    contratos = (snap.exists() && Array.isArray(snap.data().itens)) ? snap.data().itens : [];
     render();
   }, (e) => console.error(e)));
   unsubs.push(onSnapshot(docTarefas, (snap) => {
