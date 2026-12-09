@@ -204,7 +204,8 @@
       <!-- ============ AGENDA ============ -->
       <section id="view-agenda" data-pagina class="hidden space-y-4">
         <div class="flex items-center gap-2">
-          <h1 class="text-2xl font-bold text-white flex-1">Agenda de prazos</h1>
+          <h1 class="text-2xl font-bold text-white flex-1">Agenda</h1>
+          <button id="cal-novo" class="btn btn-pri !py-2 !text-sm">+ <span class="hidden sm:inline">Novo compromisso</span><span class="sm:hidden">Novo</span></button>
           <button id="cal-ant" class="btn !px-3 !py-2" aria-label="Mês anterior">‹</button>
           <button id="cal-hoje" class="btn !py-2 !text-sm">Hoje</button>
           <button id="cal-prox" class="btn !px-3 !py-2" aria-label="Próximo mês">›</button>
@@ -215,11 +216,13 @@
           <div id="cal-grade" class="grid grid-cols-7 gap-1"></div>
           <div class="flex flex-wrap gap-4 mt-3 text-xs text-slate-400 px-1">
             <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></i>Prazo fatal</span>
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-violet-400 inline-block"></i>Perícia, audiência ou reunião</span>
             <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></i>Tarefa</span>
           </div>
         </div>
         <div class="card p-5">
-          <h2 id="cal-dia-titulo" class="font-semibold text-white mb-3">Próximos compromissos</h2>
+          <div class="flex items-center gap-2 mb-3"><h2 id="cal-dia-titulo" class="font-semibold text-white flex-1 capitalize">Próximos compromissos</h2>
+            <button id="cal-add-dia" class="lapis hidden">+ Adicionar neste dia</button></div>
           <ul id="cal-lista" class="divide-y divide-slate-800 -mx-2"></ul>
         </div>
       </section>
@@ -571,8 +574,8 @@ function renderInicio() {
   const itens = [];
   venc.forEach(({ p, s }) => itens.push({ peso: 0, cor: "bg-red-600", titulo: nomeParte(p), sub: `${s.rotulo} · ${curto(p.proximaAcao, 90)}`, id: p.id }));
   urg.forEach(({ p, s }) => itens.push({ peso: 1 + s.dias / 10, cor: "bg-red-500", titulo: nomeParte(p), sub: `${s.rotulo} (${fmtCurto(p.prazo.dataFatal)}) · ${curto(p.proximaAcao, 90)}`, id: p.id }));
-  tAtras.forEach(t => itens.push({ peso: 1.5, cor: "bg-amber-400", titulo: curto(t.texto, 70), sub: `Tarefa atrasada desde ${fmtCurto(t.data)}`, tarefa: t.id }));
-  tHoje.forEach(t => itens.push({ peso: 1.6, cor: "bg-sky-400", titulo: curto(t.texto, 70), sub: "Tarefa para hoje", tarefa: t.id }));
+  tAtras.forEach(t => itens.push({ peso: 1.5, cor: "bg-amber-400", titulo: curto(t.texto, 70), sub: `${TIPOS[tipoDe(t)].rotulo} atrasada desde ${fmtCurto(t.data)}`, tarefa: t.id }));
+  tHoje.forEach(t => itens.push({ peso: 1.6, cor: "bg-sky-400", titulo: curto(t.texto, 70), sub: `${TIPOS[tipoDe(t)].rotulo} hoje${t.hora ? " às " + t.hora : ""}`, tarefa: t.id }));
   sits.filter(x => x.p.prazo?.duvida && x.s.cod !== "vencido" && x.s.cod !== "urgente")
     .forEach(({ p }) => itens.push({ peso: 2, cor: "bg-amber-400", titulo: nomeParte(p), sub: `Conferir contagem: ${curto(p.prazo.duvida, 90)}`, id: p.id }));
   sits.filter(x => categoria(x.p) === "providencia")
@@ -728,10 +731,19 @@ function card(p, s) {
 }
 
 /* ---------- Agenda ---------- */
+const TIPOS = {
+  tarefa:    { rotulo: "Tarefa",    ponto: "bg-sky-400",    chip: "bg-sky-500/25 text-sky-200" },
+  pericia:   { rotulo: "Perícia",   ponto: "bg-violet-400", chip: "bg-violet-500/25 text-violet-200" },
+  audiencia: { rotulo: "Audiência", ponto: "bg-violet-400", chip: "bg-violet-500/25 text-violet-200" },
+  reuniao:   { rotulo: "Reunião",   ponto: "bg-violet-400", chip: "bg-violet-500/25 text-violet-200" },
+  prazo:     { rotulo: "Prazo",     ponto: "bg-red-500",    chip: "bg-red-500/25 text-red-200" }
+};
+function tipoDe(t) { return TIPOS[t.tipo] ? t.tipo : "tarefa"; }
+function ehCompromisso(t) { return ["pericia", "audiencia", "reuniao"].includes(tipoDe(t)); }
 function eventosDoDia(k) {
   const ev = [];
   processos.filter(p => p.status !== "concluido" && p.prazo?.dataFatal === k).forEach(p => ev.push({ tipo: "prazo", p }));
-  tarefas.filter(t => t.data === k && !t.feito).forEach(t => ev.push({ tipo: "tarefa", t }));
+  tarefas.filter(t => t.data === k && !t.feito).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99")).forEach(t => ev.push({ tipo: "tarefa", t }));
   return ev;
 }
 function itemEvento(e, comData = false) {
@@ -742,11 +754,12 @@ function itemEvento(e, comData = false) {
       <span class="min-w-0 flex-1"><span class="block text-sm text-slate-100 font-medium">${comData ? `<span class="text-slate-400 font-normal">${fmtCurto(p.prazo.dataFatal)} · </span>` : ""}Prazo fatal: ${esc(nomeParte(p))}</span>
       <span class="block text-xs text-slate-400 break-anywhere">${esc(p.numero)} · ${esc(curto(p.proximaAcao, 110))}</span></span></button></li>`;
   }
-  const t = e.t, p = t.processoId ? procPorId(t.processoId) : null;
+  const t = e.t, p = t.processoId ? procPorId(t.processoId) : null, tp = TIPOS[tipoDe(t)];
   return `<li class="flex gap-3 px-2 py-2.5 items-start">
-    <input type="checkbox" data-tcheck="${esc(t.id)}" class="mt-1 w-4 h-4 shrink-0 accent-sky-500">
-    <span class="min-w-0 flex-1"><span class="block text-sm text-slate-100">${comData ? `<span class="text-slate-400">${fmtCurto(t.data)} · </span>` : ""}${esc(t.texto)}</span>
-    ${p ? `<button data-acao="detalhes" data-id="${esc(p.id)}" class="text-xs text-sky-300 hover:underline">${esc(p.numero)} · ${esc(curto(p.autor || p.reu, 40))}</button>` : ""}</span></li>`;
+    <input type="checkbox" data-tcheck="${esc(t.id)}" class="mt-1 w-4 h-4 shrink-0 accent-sky-500" title="Marcar como feito">
+    <span class="min-w-0 flex-1"><span class="block text-sm text-slate-100">${comData ? `<span class="text-slate-400">${fmtCurto(t.data)} · </span>` : ""}<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${tp.chip} mr-1">${tp.rotulo}${t.hora ? " " + esc(t.hora) : ""}</span>${esc(t.texto)}</span>
+    ${p ? `<button data-acao="detalhes" data-id="${esc(p.id)}" class="text-xs text-sky-300 hover:underline">${esc(p.numero)} · ${esc(curto(p.autor || p.reu, 40))}</button>` : ""}</span>
+    <button data-acao="editar-tarefa" data-tid="${esc(t.id)}" class="lapis shrink-0" title="Editar">Editar</button></li>`;
 }
 function renderAgenda() {
   if (!calMes) { const h = hoje(); calMes = new Date(h.getFullYear(), h.getMonth(), 1); }
@@ -757,16 +770,21 @@ function renderAgenda() {
   for (let i = 0; i < 42; i++) {
     const d = addDias(inicio, i), k = iso(d), fora = d.getMonth() !== calMes.getMonth();
     if (i === 35 && fora) break;
-    const ev = eventosDoDia(k), np = ev.filter(e => e.tipo === "prazo").length, nt = ev.length - np;
+    const ev = eventosDoDia(k);
+    const np = ev.filter(e => e.tipo === "prazo" || (e.t && tipoDe(e.t) === "prazo")).length;
+    const nc = ev.filter(e => e.t && ehCompromisso(e.t)).length;
+    const nt = ev.length - np - nc;
     const sel = calDiaSel === k;
     g += `<button data-cal="${k}" class="cal-dia rounded-lg p-1 md:p-1.5 text-left border ${sel ? "border-blue-400 bg-blue-500/15" : k === hk ? "border-blue-500/50 bg-blue-500/5" : "border-slate-800/80 bg-slate-900/40"} ${fora ? "opacity-35" : ""} hover:border-slate-500">
       <span class="text-xs ${k === hk ? "text-blue-300 font-bold" : "text-slate-300"}">${d.getDate()}</span>
       <span class="flex flex-wrap gap-1 mt-1">
         ${np ? `<span class="text-[10px] font-bold px-1 rounded bg-red-500/25 text-red-200">${np}<span class="hidden md:inline"> prazo${np > 1 ? "s" : ""}</span></span>` : ""}
+        ${nc ? `<span class="text-[10px] font-bold px-1 rounded bg-violet-500/25 text-violet-200">${nc}<span class="hidden md:inline"> compr.</span></span>` : ""}
         ${nt ? `<span class="text-[10px] font-bold px-1 rounded bg-sky-500/25 text-sky-200">${nt}<span class="hidden md:inline"> tarefa${nt > 1 ? "s" : ""}</span></span>` : ""}
       </span></button>`;
   }
   $("#cal-grade").innerHTML = g;
+  show($("#cal-add-dia"), !!calDiaSel);
   if (calDiaSel) {
     $("#cal-dia-titulo").textContent = parseData(calDiaSel).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     const ev = eventosDoDia(calDiaSel);
@@ -808,9 +826,9 @@ function linhaTarefa(t) {
   return `<li class="flex gap-3 py-2.5 items-start" id="tarefa-${esc(t.id)}">
     <input type="checkbox" data-tcheck="${esc(t.id)}" class="mt-1 w-5 h-5 shrink-0 accent-sky-500" ${t.feito ? "checked" : ""}>
     <div class="min-w-0 flex-1">
-      <p class="text-sm break-anywhere ${t.feito ? "line-through text-slate-500" : "text-slate-100"}">${esc(t.texto)}</p>
+      <p class="text-sm break-anywhere ${t.feito ? "line-through text-slate-500" : "text-slate-100"}">${tipoDe(t) !== "tarefa" ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${TIPOS[tipoDe(t)].chip} mr-1">${TIPOS[tipoDe(t)].rotulo}</span>` : ""}${esc(t.texto)}</p>
       <p class="text-xs text-slate-500 mt-0.5 flex flex-wrap gap-x-2">
-        ${t.data ? `<span class="${tarefaAtrasada(t) ? "text-red-300" : ""}">até ${fmt(t.data)}</span>` : ""}
+        ${t.data ? `<span class="${tarefaAtrasada(t) ? "text-red-300" : ""}">${ehCompromisso(t) ? "em" : "até"} ${fmt(t.data)}${t.hora ? " às " + esc(t.hora) : ""}</span>` : ""}
         ${p ? `<button data-acao="detalhes" data-id="${esc(p.id)}" class="text-sky-300 hover:underline">${esc(p.numero)} · ${esc(curto(p.autor || p.reu, 36))}</button>` : ""}
       </p>
     </div>
@@ -948,21 +966,42 @@ function abrirEditarProcesso(id) {
   $("#modal-editar").showModal();
   setTimeout(() => $("#ed-corpo textarea")?.focus(), 50);
 }
+function camposCompromisso(t, exigeData) {
+  const p = t.processoId ? procPorId(t.processoId) : null;
+  return `
+    <div><span class="rotulo">Tipo</span>
+      <div class="flex flex-wrap gap-2 mt-1">${Object.entries(TIPOS).map(([k, v]) => `
+        <label class="cursor-pointer"><input type="radio" name="tipo" value="${k}" class="peer sr-only" ${tipoDe(t) === k ? "checked" : ""}>
+          <span class="chip inline-block peer-checked:bg-slate-100 peer-checked:text-slate-900 peer-checked:border-slate-100">${v.rotulo}</span></label>`).join("")}
+      </div></div>
+    <label class="block"><span class="rotulo">Descrição</span>
+      <textarea name="texto" rows="2" class="inp mt-1" placeholder="Ex.: Perícia médica do cliente, levar exames">${esc(t.texto || "")}</textarea></label>
+    <div class="grid grid-cols-2 gap-3">
+      <label class="block"><span class="rotulo">Data</span><input name="data" type="date" value="${esc(t.data || "")}" class="inp mt-1" ${exigeData ? "required" : ""}></label>
+      <label class="block"><span class="rotulo">Horário (opcional)</span><input name="hora" type="time" value="${esc(t.hora || "")}" class="inp mt-1"></label>
+    </div>
+    <label class="block"><span class="rotulo">Processo vinculado (opcional)</span>
+      <input name="processo" list="lista-processos" value="${p ? esc(p.numero + " · " + curto(p.autor || p.reu, 40)) : ""}" class="inp mt-1" placeholder="Digite número ou nome da parte"></label>`;
+}
 function abrirEditarTarefa(tid) {
   const t = tarefas.find(x => x.id === tid); if (!t) return;
   emEdicao = { tipo: "tarefa", id: tid };
-  const p = t.processoId ? procPorId(t.processoId) : null;
-  $("#ed-titulo").textContent = "Editar tarefa";
-  $("#ed-sub").textContent = p ? `${p.numero} · ${curto(p.autor || p.reu, 50)}` : "Tarefa avulsa";
-  $("#ed-corpo").innerHTML = `
-    <label class="block"><span class="rotulo">O que precisa ser feito</span>
-      <textarea name="texto" rows="3" class="inp mt-1">${esc(t.texto)}</textarea></label>
-    <label class="block"><span class="rotulo">Fazer até</span><input name="data" type="date" value="${esc(t.data || "")}" class="inp mt-1"></label>
-    <label class="block"><span class="rotulo">Processo vinculado</span>
-      <input name="processo" list="lista-processos" value="${p ? esc(p.numero + " · " + curto(p.autor || p.reu, 40)) : ""}" class="inp mt-1" placeholder="Deixe em branco para tarefa avulsa"></label>`;
+  $("#ed-titulo").textContent = "Editar " + TIPOS[tipoDe(t)].rotulo.toLowerCase();
+  $("#ed-sub").textContent = "";
+  $("#ed-corpo").innerHTML = camposCompromisso(t, false);
   $("#modal-editar").showModal();
   setTimeout(() => $("#ed-corpo textarea")?.focus(), 50);
 }
+function abrirNovoCompromisso(data, tipo = "pericia") {
+  emEdicao = { tipo: "novo" };
+  $("#ed-titulo").textContent = "Novo compromisso na agenda";
+  $("#ed-sub").textContent = "Perícia, audiência, reunião, prazo ou tarefa";
+  $("#ed-corpo").innerHTML = camposCompromisso({ tipo, data: data || "" }, true);
+  $("#modal-editar").showModal();
+  setTimeout(() => $("#ed-corpo textarea")?.focus(), 50);
+}
+$("#cal-novo").addEventListener("click", () => abrirNovoCompromisso(calDiaSel || ""));
+$("#cal-add-dia").addEventListener("click", () => abrirNovoCompromisso(calDiaSel));
 $("#form-editar").addEventListener("submit", async (e) => {
   e.preventDefault(); if (!emEdicao) return;
   const f = new FormData(e.target);
@@ -975,8 +1014,15 @@ $("#form-editar").addEventListener("submit", async (e) => {
     const texto = String(f.get("texto") || "").trim(); if (!texto) return;
     const ptxt = String(f.get("processo") || "").trim(), p = processoDoTexto(ptxt);
     if (ptxt && !p) { toast("Processo não encontrado. Escolha da lista ou deixe em branco."); return; }
-    await salvarTarefas(tarefas.map(t => t.id === emEdicao.id ? { ...t, texto, data: f.get("data") || "", processoId: p?.id || "" } : t));
-    toast("Tarefa atualizada");
+    const dados = { texto, tipo: f.get("tipo") || "tarefa", data: f.get("data") || "", hora: f.get("hora") || "", processoId: p?.id || "" };
+    if (emEdicao.tipo === "novo") {
+      await salvarTarefas([...tarefas, { id: novoId(), ...dados, feito: false, criadoEm: new Date().toISOString() }]);
+      if (dados.data) { const d = parseData(dados.data); calMes = new Date(d.getFullYear(), d.getMonth(), 1); calDiaSel = dados.data; render(); }
+      toast("Adicionado à agenda");
+    } else {
+      await salvarTarefas(tarefas.map(t => t.id === emEdicao.id ? { ...t, ...dados } : t));
+      toast("Atualizado");
+    }
   }
   emEdicao = null; $("#modal-editar").close();
 });
