@@ -10,5 +10,15 @@ service cloud.firestore {
     }
     match /processos/{id} { allow read, write: if dono(); }
     match /meta/{id}      { allow read, write: if dono(); }
+    // Estatísticas anônimas do site público: qualquer um só CRIA eventos neste formato; só o titular lê.
+    match /visitas/{id} {
+      allow read: if dono();
+      allow create: if request.resource.data.keys().hasOnly(['tipo', 'alvo', 'disp', 'origem', 'em'])
+        && request.resource.data.tipo in ['visita', 'whatsapp', 'telefone', 'email', 'assunto']
+        && request.resource.data.alvo is string && request.resource.data.alvo.size() <= 80
+        && request.resource.data.disp in ['celular', 'computador']
+        && request.resource.data.origem is string && request.resource.data.origem.size() <= 60
+        && request.resource.data.em == request.time;
+    }
   }
 }
