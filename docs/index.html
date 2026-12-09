@@ -95,6 +95,7 @@
       <a href="#tarefas" data-view="tarefas" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span class="flex-1">Tarefas</span><span id="nb-tarefas" class="badge hidden"></span></a>
       <p class="rotulo px-2 mt-3 mb-1">Escritório</p>
       <a href="#contratos" data-view="contratos" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="flex-1">Contratos</span><span id="nb-contratos" class="badge hidden"></span></a>
+      <a href="#site" data-view="site" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="flex-1">Site</span></a>
     </nav>
     <div class="mt-auto space-y-3">
       <button id="btn-config" class="w-full text-left nav-item !text-xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Blocos de processos</button>
@@ -273,6 +274,30 @@
         <div id="ct-lista" class="grid gap-3 md:grid-cols-2"></div>
       </section>
 
+      <!-- ============ SITE ============ -->
+      <section id="view-site" data-pagina class="hidden space-y-4">
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex-1 min-w-[12rem]"><h1 class="text-2xl font-bold text-white">Site</h1><p class="text-sm text-slate-400" id="st-sub">Interações em thallissonmariano.adv.br</p></div>
+          <div class="flex gap-2" id="st-periodo">
+            <button data-sp="7" class="chip">7 dias</button>
+            <button data-sp="30" class="chip on">30 dias</button>
+            <button data-sp="90" class="chip">90 dias</button>
+          </div>
+          <button id="st-atualizar" class="btn !py-2 !text-sm">Atualizar</button>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="st-kpis"></div>
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-3 gap-2"><h2 class="font-semibold text-white">Visitas por dia</h2><span class="text-xs text-slate-500" id="st-graf-sub"></span></div>
+          <div id="st-grafico"></div>
+        </div>
+        <div class="grid gap-3 md:grid-cols-2">
+          <div class="card p-5"><h2 class="font-semibold text-white mb-1">Assuntos mais lidos</h2><p class="text-xs text-slate-500 mb-3">Textos abertos em "Conheça seus direitos"</p><ul id="st-assuntos" class="space-y-2"></ul></div>
+          <div class="card p-5"><h2 class="font-semibold text-white mb-1">De onde vieram</h2><p class="text-xs text-slate-500 mb-3">Site anterior ou acesso direto (link, QR code, digitado)</p><ul id="st-origens" class="space-y-2"></ul></div>
+        </div>
+        <div class="card p-5"><h2 class="font-semibold text-white mb-3">Últimos contatos iniciados pelo site</h2><ul id="st-ultimos" class="divide-y divide-slate-800 -mx-2"></ul></div>
+        <p class="text-xs text-slate-500">Contagem anônima: o site não guarda nome, telefone nem IP de quem visita. Cada aba aberta conta uma visita. Para não contar os seus próprios acessos, abra uma vez em cada aparelho: thallissonmariano.adv.br/?naoContar=1</p>
+      </section>
+
     </div>
   </main>
 
@@ -283,6 +308,7 @@
     <a href="#agenda" data-view="agenda" class="tab-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</a>
     <a href="#tarefas" data-view="tarefas" class="tab-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Tarefas<span id="nb-tarefas-m" class="badge hidden"></span></a>
     <a href="#contratos" data-view="contratos" class="tab-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Contratos<span id="nb-contratos-m" class="badge hidden"></span></a>
+    <a href="#site" data-view="site" class="tab-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Site</a>
   </nav>
 </div>
 
@@ -430,7 +456,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, reauthenticateWithPopup }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot,
-  getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp }
+  getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, query, where, Timestamp }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const $ = (s) => document.querySelector(s);
@@ -559,7 +585,7 @@ function procPorId(id) { return processos.find(p => p.id === id); }
 function tarefaAtrasada(t) { return !t.feito && t.data && parseData(t.data) < hoje(); }
 
 /* ================== NAVEGAÇÃO ================== */
-const VIEWS = ["inicio", "processos", "agenda", "tarefas", "contratos"];
+const VIEWS = ["inicio", "processos", "agenda", "tarefas", "contratos", "site"];
 function viewAtual() { const v = location.hash.replace("#", ""); return VIEWS.includes(v) ? v : "inicio"; }
 function aplicarView() {
   const v = viewAtual();
@@ -589,6 +615,7 @@ function render() {
   if (v === "agenda") renderAgenda();
   if (v === "tarefas") renderTarefas();
   if (v === "contratos") renderContratos();
+  if (v === "site") renderSite();
   const editando = document.activeElement && $("#det-corpo").contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && document.activeElement.type !== "checkbox";
   if (abertoId && $("#modal-detalhes").open && !editando) preencherDetalhes(abertoId);
 }
@@ -739,6 +766,94 @@ function graficoSemanas(sits) {
     <line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="#334155"/>${bars}</svg>
     <table class="sr-only"><caption>Prazos fatais por semana</caption>${semanas.map(s => `<tr><td>${iso(s.ini)}</td><td>${s.n}</td></tr>`).join("")}</table>`;
 }
+
+
+/* ---------- Site (estatísticas anônimas de thallissonmariano.adv.br) ---------- */
+let stEventos = null, stCarregadoEm = 0, stCarregando = false, stDias = 30, stErro = "";
+async function carregarSite(forcar) {
+  if (stCarregando || (!forcar && stEventos && Date.now() - stCarregadoEm < 5 * 60 * 1000)) return;
+  stCarregando = true; stErro = "";
+  try {
+    const desde = Timestamp.fromDate(addDias(hoje(), -89));
+    const snap = await getDocs(query(collection(db, "visitas"), where("em", ">=", desde)));
+    stEventos = snap.docs.map(d => d.data()).filter(e => e.em && e.origem !== "teste")
+      .map(e => ({ ...e, data: e.em.toDate() })).sort((a, b) => b.data - a.data);
+    stCarregadoEm = Date.now();
+  } catch (e) { console.error(e); stErro = e.code || String(e); }
+  stCarregando = false;
+  if (viewAtual() === "site") renderSite();
+}
+function listaContagem(el, pares, vazio) {
+  if (!pares.length) { $(el).innerHTML = `<li class="text-sm text-slate-500">${vazio}</li>`; return; }
+  const max = pares[0][1];
+  $(el).innerHTML = pares.map(([nome, n]) => `<li>
+    <div class="flex justify-between gap-3 text-sm"><span class="text-slate-200 truncate">${esc(nome)}</span><span class="text-slate-400 tabular-nums">${n}</span></div>
+    <div class="h-1.5 rounded-full bg-slate-800 mt-1"><div class="h-1.5 rounded-full bg-sky-400" style="width:${Math.max(4, 100 * n / max)}%"></div></div></li>`).join("");
+}
+function contar(lista, chave) {
+  const m = new Map(); lista.forEach(e => { const k = chave(e); m.set(k, (m.get(k) || 0) + 1); });
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+function renderSite() {
+  $$("#st-periodo .chip").forEach(b => b.classList.toggle("on", Number(b.dataset.sp) === stDias));
+  if (!stEventos) {
+    $("#st-kpis").innerHTML = ""; $("#st-grafico").innerHTML = `<p class="text-sm text-slate-500">${stErro ? "Não foi possível carregar: " + esc(stErro) : "Carregando…"}</p>`;
+    carregarSite(); return;
+  }
+  carregarSite();
+  const ini = addDias(hoje(), -(stDias - 1));
+  const ev = stEventos.filter(e => e.data >= ini);
+  const vis = ev.filter(e => e.tipo === "visita");
+  const wa = ev.filter(e => e.tipo === "whatsapp").length;
+  const telMail = ev.filter(e => e.tipo === "telefone" || e.tipo === "email").length;
+  const cel = vis.length ? Math.round(100 * vis.filter(e => e.disp === "celular").length / vis.length) : 0;
+  $("#st-sub").textContent = `Interações em thallissonmariano.adv.br · atualizado às ${new Date(stCarregadoEm).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+  const tile = (rot, val, sub, cor) => `<div class="card p-4 flex flex-col gap-1"><span class="rotulo">${rot}</span><p class="text-3xl font-bold ${cor} mt-1 tabular-nums">${val}</p><p class="text-xs text-slate-400">${sub}</p></div>`;
+  $("#st-kpis").innerHTML =
+    tile("Visitas", vis.length, `nos últimos ${stDias} dias`, "text-white") +
+    tile("WhatsApp", wa, vis.length ? `cliques · ${(100 * wa / vis.length).toFixed(1).replace(".", ",")}% das visitas` : "cliques", "text-emerald-300") +
+    tile("Telefone e e-mail", telMail, "cliques", "text-sky-300") +
+    tile("Pelo celular", cel + "%", "das visitas", "text-amber-300");
+
+  // gráfico: visitas por dia (uma série, sem legenda)
+  const dias = [];
+  for (let i = 0; i < stDias; i++) { const d = addDias(ini, i); dias.push({ d, n: 0, wa: 0 }); }
+  const idx = new Map(dias.map((x, i) => [iso(x.d), i]));
+  ev.forEach(e => { const i = idx.get(iso(e.data)); if (i == null) return; if (e.tipo === "visita") dias[i].n++; if (e.tipo === "whatsapp") dias[i].wa++; });
+  const max = Math.max(1, ...dias.map(x => x.n));
+  const W = window.innerWidth < 640 ? 360 : 560, H = 180, pb = 24, pt = 14, slot = W / stDias, bw = Math.max(2, Math.min(18, slot * 0.6));
+  const passo = stDias <= 7 ? 1 : stDias <= 30 ? 7 : 14;
+  let bars = "";
+  dias.forEach((x, i) => {
+    const h = x.n ? Math.max(4, (H - pb - pt) * x.n / max) : 0;
+    const cx = i * slot + slot / 2, xx = cx - bw / 2, y = H - pb - h, r = Math.min(4, bw / 2);
+    const dl = x.d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" });
+    bars += `<g data-tip="${dl}: ${x.n} visita(s)${x.wa ? ` · ${x.wa} WhatsApp` : ""}">
+      <rect x="${i * slot}" y="${pt}" width="${slot}" height="${H - pb - pt}" fill="transparent"/>
+      ${h ? `<path d="M${xx},${H - pb} V${y + r} q0,-${r} ${r},-${r} h${bw - 2 * r} q${r},0 ${r},${r} V${H - pb} Z" fill="#60a5fa"/>` : ""}
+      ${((i % passo === 0 && stDias - 1 - i >= Math.ceil(passo / 2)) || i === stDias - 1) ? `<text x="${cx}" y="${H - 7}" text-anchor="middle" fill="#94a3b8" font-size="10">${i === stDias - 1 ? "hoje" : x.d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</text>` : ""}</g>`;
+  });
+  const pico = dias.reduce((a, x) => x.n > a.n ? x : a, dias[0]);
+  $("#st-graf-sub").textContent = vis.length ? `dia com mais visitas: ${pico.d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} (${pico.n})` : "";
+  $("#st-grafico").innerHTML = vis.length ? `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Visitas por dia">
+    <line x1="0" x2="${W}" y1="${pt}" y2="${pt}" stroke="#1e293b" stroke-dasharray="2 4"/>
+    <text x="2" y="${pt - 3}" fill="#64748b" font-size="9">${max}</text>
+    <line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="#334155"/>${bars}</svg>
+    <table class="sr-only"><caption>Visitas por dia</caption>${dias.map(x => `<tr><td>${iso(x.d)}</td><td>${x.n}</td></tr>`).join("")}</table>`
+    : `<p class="text-sm text-slate-500">Nenhuma visita registrada neste período ainda.</p>`;
+
+  listaContagem("#st-assuntos", contar(ev.filter(e => e.tipo === "assunto"), e => e.alvo).slice(0, 8), "Nenhum texto aberto ainda.");
+  listaContagem("#st-origens", contar(vis, e => e.origem === "direto" ? "Acesso direto" : e.origem).slice(0, 8), "Sem visitas no período.");
+  const nomes = { whatsapp: "WhatsApp", telefone: "Telefone", email: "E-mail" };
+  const ult = ev.filter(e => nomes[e.tipo]).slice(0, 10);
+  $("#st-ultimos").innerHTML = ult.length ? ult.map(e => `<li class="px-2 py-2 flex items-center gap-3 text-sm">
+      <span class="w-20 shrink-0 font-semibold ${e.tipo === "whatsapp" ? "text-emerald-300" : "text-sky-300"}">${nomes[e.tipo]}</span>
+      <span class="flex-1 text-slate-300">${e.disp === "celular" ? "Celular" : "Computador"} · ${esc(e.origem === "direto" ? "acesso direto" : e.origem)}</span>
+      <span class="text-slate-500 tabular-nums">${e.data.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span></li>`).join("")
+    : `<li class="px-2 py-2 text-sm text-slate-500">Nenhum clique em WhatsApp, telefone ou e-mail no período.</li>`;
+}
+$$("#st-periodo .chip").forEach(b => b.addEventListener("click", () => { stDias = Number(b.dataset.sp); renderSite(); }));
+$("#st-atualizar").addEventListener("click", () => carregarSite(true));
 
 /* ---------- Processos ---------- */
 function renderProcessos() {
